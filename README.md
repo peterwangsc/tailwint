@@ -240,7 +240,7 @@ commands are left unresolved; remaining diagnostics produce exit `1`.
 
 ## Requirements
 
-- Node.js 18+
+- Node.js 20 or 22+
 - `@tailwindcss/language-server` >= 0.14.0 (peer dependency)
 
 ## License
