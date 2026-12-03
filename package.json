@@ -54,7 +54,7 @@
   ],
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
-    "build": "npm run clean && esbuild src/index.ts src/edits.ts src/lsp.ts src/prescan.ts src/ui.ts src/settings.ts --outdir=dist --format=esm --platform=node --target=node20 --minify && tsc --emitDeclarationOnly",
+    "build": "npm run clean && esbuild src/index.ts src/edits.ts src/lsp.ts src/prescan.ts src/ui.ts src/settings.ts src/suppressions.ts --outdir=dist --format=esm --platform=node --target=node20 --minify && tsc --emitDeclarationOnly",
     "test": "node tests/run.mjs",
     "prepublishOnly": "npm run build && npm test"
   },

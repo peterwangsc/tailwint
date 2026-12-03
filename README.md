@@ -185,6 +185,35 @@ Language-server installs hoisted into a parent workspace or installed beside
 Tailwint are resolved automatically. Windows file patterns may use either slash
 style. Unknown CLI options exit `2`; use `--` before an option-like filename.
 
+### Disable comments
+
+Suppress specific classes or diagnostic rules inline or across a file using
+`tailwint-disable`, `tailwint-enable`, `tailwint-disable-next-line`, or
+`tailwint-disable-line` comments. Append an optional `: reason` after the
+target list:
+
+```tsx
+/* tailwint-disable rounded-[4px]: matches shadcn radius token */
+
+export function Card() {
+  return (
+    <>
+      {/* tailwint-disable-next-line rounded-[4px]: keep custom radius */}
+      <div className="rounded-[4px] p-4" />
+
+      <div className="z-[1]" /> // tailwint-disable-line z-[1]
+    </>
+  );
+}
+```
+
+Multiple targets can be separated by spaces or commas (e.g.
+`rounded-[4px], z-[1]`). Use diagnostic names (`conflict` / `cssConflict`,
+`canonical` / `suggestCanonicalClasses`) to suppress a category, or omit
+targets to suppress all diagnostics on that line or scope. HTML (`<!-- ... -->`),
+CSS (`/* ... */`), and MDX (`{/* ... */}`, `<!-- ... -->`) comments are
+supported.
+
 ## CI integration
 
 tailwint exits with meaningful codes for CI pipelines:

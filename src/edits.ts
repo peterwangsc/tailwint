@@ -3,7 +3,8 @@
  */
 
 import { readFileSync, writeFileSync } from "fs";
-import { send, notify, fileUri, normUri, waitForDiagnostic } from "./lsp.js";
+import { send, notify, fileUri, normUri, langId, waitForDiagnostic } from "./lsp.js";
+import { filterDiagnostics } from "./suppressions.js";
 
 export interface TextEdit {
   range: { start: { line: number; character: number }; end: { line: number; character: number } };
@@ -132,8 +133,9 @@ export async function fixFile(
   const originalContent = content;
   const seenTransitions = new Set<string>();
   let ver = version.get(filePath)!;
-  const issueCount = initialDiags.length;
-  let diags = initialDiags;
+  const languageId = langId(filePath);
+  let diags = filterDiagnostics(content, languageId, initialDiags);
+  const issueCount = diags.length;
   for (let pass = 0; diags.length > 0; pass++) {
     onPass?.(pass + 1);
     if (DEBUG) console.error(`    pass ${pass + 1}: ${diags.length} remaining`);
@@ -180,9 +182,7 @@ export async function fixFile(
       contentChanges: [{ text: content }],
     });
 
-    diags = (await nextDiagnostics).filter(
-      (d: any) => d.severity === 1 || d.severity === 2,
-    );
+    diags = filterDiagnostics(content, languageId, await nextDiagnostics);
   }
 
   if (content !== originalContent) {
