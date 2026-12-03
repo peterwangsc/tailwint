@@ -26,6 +26,7 @@ import {
 } from "./lsp.js";
 import { fixFile } from "./edits.js";
 import { prescanCssFiles } from "./prescan.js";
+import { filterDiagnostics } from "./suppressions.js";
 import {
   c,
   setTitle,
@@ -258,10 +259,10 @@ export async function run(options: TailwintOptions = {}): Promise<number> {
     const issuesByFile = new Map<string, any[]>();
 
     for (const filePath of files) {
+      const content = fileContents.get(filePath);
+      if (content === undefined) continue;
       const diags = diagnosticsReceived.get(fileUri(filePath)) || [];
-      const meaningful = diags.filter(
-        (d: any) => d.severity === 1 || d.severity === 2,
-      );
+      const meaningful = filterDiagnostics(content, langId(filePath), diags);
       if (meaningful.length > 0) {
         issuesByFile.set(filePath, meaningful);
         totalIssues += meaningful.length;
